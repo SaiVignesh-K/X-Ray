@@ -1,0 +1,394 @@
+{
+    "info": {
+        "name": "X-Ray API",
+        "description": "API collection for X-Ray - Debug Non-Deterministic Multi-Step Systems",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:8000"
+        },
+        {
+            "key": "runId",
+            "value": "ba838714-77d1-429c-9980-54c99d412fef"
+        },
+        {
+            "key": "stepId",
+            "value": "step-id-here"
+        }
+    ],
+    "item": [
+        {
+            "name": "Health Check",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{baseUrl}}/health",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "health"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Ingest",
+            "item": [
+                {
+                    "name": "Create Run",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"id\": \"run-12345-uuid\",\n  \"pipeline_name\": \"competitor_selection\",\n  \"pipeline_version\": \"1.0.0\",\n  \"created_at\": \"2026-01-04T10:00:00.000000\",\n  \"completed_at\": \"2026-01-04T10:00:05.000000\",\n  \"status\": \"completed\",\n  \"context\": {\n    \"source_product_id\": \"prod_001\",\n    \"source_product_name\": \"iPhone 15 Pro Case\"\n  },\n  \"tags\": [\"demo\", \"phone_accessories\"],\n  \"steps\": [\n    {\n      \"id\": \"step-1-uuid\",\n      \"run_id\": \"run-12345-uuid\",\n      \"step_name\": \"keyword_generation\",\n      \"step_type\": \"llm\",\n      \"sequence\": 1,\n      \"started_at\": \"2026-01-04T10:00:00.000000\",\n      \"ended_at\": \"2026-01-04T10:00:01.000000\",\n      \"input\": {\n        \"product_title\": \"iPhone 15 Pro Case\",\n        \"category\": \"Phone Accessories\"\n      },\n      \"output\": {\n        \"keywords\": [\"iphone\", \"15\", \"pro\", \"case\", \"phone\", \"accessories\"]\n      },\n      \"candidates_before\": 0,\n      \"candidates_after\": 0,\n      \"sample_candidates\": [],\n      \"reasoning\": {\n        \"type\": \"llm\",\n        \"summary\": \"Generated 6 keywords from product title and category\",\n        \"confidence\": 0.85,\n        \"model\": \"gpt-4o\",\n        \"factors\": [\"title_words\", \"category_match\"]\n      },\n      \"metadata\": {}\n    },\n    {\n      \"id\": \"step-2-uuid\",\n      \"run_id\": \"run-12345-uuid\",\n      \"step_name\": \"candidate_filtering\",\n      \"step_type\": \"filter\",\n      \"sequence\": 2,\n      \"started_at\": \"2026-01-04T10:00:01.000000\",\n      \"ended_at\": \"2026-01-04T10:00:02.000000\",\n      \"input\": {\n        \"criteria\": {\n          \"category\": \"Phone Accessories\",\n          \"min_rating\": 4.0,\n          \"min_reviews\": 500\n        }\n      },\n      \"output\": {\n        \"passed_count\": 5,\n        \"rejected_count\": 45\n      },\n      \"candidates_before\": 50,\n      \"candidates_after\": 5,\n      \"sample_candidates\": [\n        {\"id\": \"prod_001\", \"attributes\": {\"name\": \"iPhone Case\", \"price\": 29.99}},\n        {\"id\": \"prod_002\", \"attributes\": {\"name\": \"Samsung Case\", \"price\": 24.99}}\n      ],\n      \"rejection_summary\": {\n        \"reasons\": {\"category_mismatch\": 30, \"low_rating\": 10, \"insufficient_reviews\": 5},\n        \"total\": 45,\n        \"sample_rejections\": [\n          {\"id\": \"prod_050\", \"reason\": \"category_mismatch\", \"attributes\": {}}\n        ]\n      },\n      \"reasoning\": {\n        \"type\": \"rule\",\n        \"summary\": \"Applied 3 filter criteria, eliminated 45 of 50 candidates\",\n        \"confidence\": 1.0,\n        \"factors\": [\"category\", \"min_rating\", \"min_reviews\"]\n      },\n      \"metadata\": {}\n    }\n  ]\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/runs",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "runs"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Update Run",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"status\": \"completed\",\n  \"completed_at\": \"2026-01-04T10:00:10.000000\",\n  \"context\": {\n    \"additional_info\": \"Updated context\"\n  },\n  \"tags\": [\"demo\", \"updated\"]\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/runs/{{runId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "runs",
+                                "{{runId}}"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Add Step to Run",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"id\": \"step-new-uuid\",\n  \"run_id\": \"{{runId}}\",\n  \"step_name\": \"final_selection\",\n  \"step_type\": \"select\",\n  \"sequence\": 5,\n  \"started_at\": \"2026-01-04T10:00:04.000000\",\n  \"ended_at\": \"2026-01-04T10:00:05.000000\",\n  \"input\": {\n    \"ranked_candidates\": 3\n  },\n  \"output\": {\n    \"selected_id\": \"prod_001\",\n    \"selected_name\": \"iPhone Case Premium\"\n  },\n  \"candidates_before\": 3,\n  \"candidates_after\": 1,\n  \"sample_candidates\": [\n    {\"id\": \"prod_001\", \"attributes\": {\"name\": \"iPhone Case Premium\", \"score\": 0.95}}\n  ],\n  \"reasoning\": {\n    \"type\": \"heuristic\",\n    \"summary\": \"Selected highest scoring candidate\",\n    \"confidence\": 0.95,\n    \"factors\": [\"highest_score\", \"category_match\"]\n  },\n  \"metadata\": {\n    \"selection_criteria\": \"top_score\"\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/runs/{{runId}}/steps",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "runs",
+                                "{{runId}}",
+                                "steps"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Complete Run",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/runs/{{runId}}/complete",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "runs",
+                                "{{runId}}",
+                                "complete"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Query",
+            "item": [
+                {
+                    "name": "List Runs",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/runs?limit=50&offset=0",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "runs"
+                            ],
+                            "query": [
+                                {
+                                    "key": "limit",
+                                    "value": "50"
+                                },
+                                {
+                                    "key": "offset",
+                                    "value": "0"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "List Runs (Filtered)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/runs?pipeline_name=competitor_selection&status=completed&tags=demo&limit=10",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "runs"
+                            ],
+                            "query": [
+                                {
+                                    "key": "pipeline_name",
+                                    "value": "competitor_selection"
+                                },
+                                {
+                                    "key": "status",
+                                    "value": "completed"
+                                },
+                                {
+                                    "key": "tags",
+                                    "value": "demo"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "10"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Run with Steps",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/runs/{{runId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "runs",
+                                "{{runId}}"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "List Steps for Run",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/runs/{{runId}}/steps",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "runs",
+                                "{{runId}}",
+                                "steps"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Single Step",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/runs/{{runId}}/steps/{{stepId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "runs",
+                                "{{runId}}",
+                                "steps",
+                                "{{stepId}}"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Trace Candidate",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/runs/{{runId}}/candidates/prod_001/trace",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "runs",
+                                "{{runId}}",
+                                "candidates",
+                                "prod_001",
+                                "trace"
+                            ]
+                        },
+                        "description": "Track a specific candidate (prod_001) across all pipeline steps. Returns where it appeared, if it was rejected or selected."
+                    }
+                },
+                {
+                    "name": "Advanced Query - High Elimination Rate",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"step_type\": \"filter\",\n  \"min_elimination_rate\": 0.9\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/query",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "query"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Advanced Query - Low Confidence LLM",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"step_type\": \"llm\",\n  \"max_confidence\": 0.5\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/query",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "query"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Advanced Query - By Pipeline and Date",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"pipeline_name\": \"competitor_selection\",\n  \"status\": \"completed\",\n  \"date_from\": \"2026-01-01\",\n  \"date_to\": \"2026-12-31\",\n  \"tags\": [\"production\"]\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/query",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "query"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Advanced Query - All Filters",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"pipeline_name\": \"competitor_selection\",\n  \"step_type\": \"filter\",\n  \"step_name\": \"filtering\",\n  \"min_elimination_rate\": 0.5,\n  \"max_elimination_rate\": 0.99,\n  \"min_confidence\": 0.7,\n  \"max_confidence\": 1.0,\n  \"status\": \"completed\",\n  \"tags\": [],\n  \"date_from\": \"2026-01-01\",\n  \"date_to\": \"2026-12-31\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/query",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "query"
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

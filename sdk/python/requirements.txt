@@ -1,0 +1,2 @@
+# X-Ray SDK for Python
+requests>=2.28.0
